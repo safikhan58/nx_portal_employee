@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_hr_document" model="ir.actions.report">
+        <field name="name">Official HR Document / Certificate</field>
+        <field name="model">nx.hr.document</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nx_employee_portal_advanced.report_hr_document_template</field>
+        <field name="report_file">nx_employee_portal_advanced.report_hr_document_template</field>
+        <field name="print_report_name">'HR_Document_%s_%s' % (object.document_type, object.employee_id.name)</field>
+        <field name="binding_model_id" ref="model_nx_hr_document"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_hr_document_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-family: Arial, sans-serif; font-size: 14px; color: #1E293B; line-height: 1.6; padding: 20px;">
+                        
+                        <!-- Header Reference Info -->
+                        <div class="row border-bottom pb-3 mb-4" style="border-color: #E2E8F0 !important;">
+                            <div class="col-6">
+                                <strong>Ref No:</strong> <span t-esc="'NX/HR/CERT/%05d' % doc.id"/><br/>
+                                <strong>Date of Issue:</strong> <span t-esc="doc.date_issued or datetime.date.today().strftime('%B %d, %Y')"/>
+                            </div>
+                            <div class="col-6 text-end">
+                                <strong>Company:</strong> <span t-esc="doc.company_id.name"/><br/>
+                                <strong>Location:</strong> <span t-esc="doc.company_id.city or 'Peshawar'"/>, <span t-esc="doc.company_id.country_id.name or 'Pakistan'"/>
+                            </div>
+                        </div>
+
+                        <!-- Document Type Specific Templates -->
+                        <t t-if="doc.document_type == 'salary_certificate'">
+                            <div class="text-center my-4">
+                                <h2 style="font-weight: 800; color: #0F172A; text-transform: uppercase; letter-spacing: 1px; text-decoration: underline;">Salary Certificate</h2>
+                            </div>
+                            
+                            <p class="mt-4"><strong>TO WHOM IT MAY CONCERN</strong></p>
+                            
+                            <p class="mt-3">
+                                This is to certify that <strong><t t-esc="doc.employee_id.name"/></strong> 
+                                (CNIC / National ID: <strong><t t-esc="doc.employee_id.identification_id or 'N/A'"/></strong>) 
+                                is a bonafide permanent employee of <strong><t t-esc="doc.company_id.name"/></strong>. 
+                                He / She holds the designation of <strong><t t-esc="doc.employee_id.job_title or 'Officer'"/></strong> 
+                                in the <strong><t t-esc="doc.employee_id.department_id.name or 'Operations'"/></strong> department.
+                            </p>
+
+                            <p class="mt-3">
+                                According to our official HR &amp; Payroll records, his/her current monthly remuneration details are as follows:
+                            </p>
+
+                            <table class="table table-bordered mt-3 mb-4" style="width: 100%; border: 1px solid #CBD5E1;">
+                                <thead style="background-color: #F1F5F9;">
+                                    <tr>
+                                        <th style="padding: 10px;">Salary Component</th>
+                                        <th style="padding: 10px; text-align: right;">Monthly Amount (PKR)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td style="padding: 10px;">Basic Monthly Contract Wage</td>
+                                        <td style="padding: 10px; text-align: right; font-weight: bold;">
+                                            PKR <t t-esc="'{:,.2f}'.format(doc.get_employee_wage())"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 10px;">Standard Allowances &amp; Benefits</td>
+                                        <td style="padding: 10px; text-align: right; font-weight: bold;">Included in Gross</td>
+                                    </tr>
+                                    <tr style="background-color: #F8FAFC;">
+                                        <td style="padding: 10px; font-weight: bold;">Gross Monthly Package</td>
+                                        <td style="padding: 10px; text-align: right; font-weight: bold; color: #0F172A;">
+                                            PKR <t t-esc="'{:,.2f}'.format(doc.get_employee_wage())"/>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <p class="mt-3">
+                                This certificate is issued upon the employee's request for official purposes 
+                                <t t-if="doc.notes">(<strong><t t-esc="doc.notes"/></strong>)</t> 
+                                without any legal liability on the part of <strong><t t-esc="doc.company_id.name"/></strong>.
+                            </p>
+                        </t>
+
+                        <t t-elif="doc.document_type == 'experience_letter'">
+                            <div class="text-center my-4">
+                                <h2 style="font-weight: 800; color: #0F172A; text-transform: uppercase; letter-spacing: 1px; text-decoration: underline;">Experience &amp; Employment Certificate</h2>
+                            </div>
+
+                            <p class="mt-4"><strong>TO WHOM IT MAY CONCERN</strong></p>
+
+                            <p class="mt-3">
+                                This is to certify that <strong><t t-esc="doc.employee_id.name"/></strong> 
+                                has been associated with <strong><t t-esc="doc.company_id.name"/></strong> as a valued employee 
+                                serving in the capacity of <strong><t t-esc="doc.employee_id.job_title or 'Officer'"/></strong> 
+                                within the <strong><t t-esc="doc.employee_id.department_id.name or 'Operations'"/></strong> department.
+                            </p>
+
+                            <p class="mt-3">
+                                During his/her tenure, we found him/her to be hardworking, dedicated, and professional in fulfilling their job duties. 
+                                He/she maintains high moral character and professional ethics.
+                            </p>
+
+                            <p class="mt-3">
+                                We wish him/her all the best in future endeavors. This certificate is issued upon request for 
+                                <strong><t t-esc="doc.name"/></strong>.
+                            </p>
+                        </t>
+
+                        <t t-elif="doc.document_type == 'tax_certificate'">
+                            <div class="text-center my-4">
+                                <h2 style="font-weight: 800; color: #0F172A; text-transform: uppercase; letter-spacing: 1px; text-decoration: underline;">FBR Annual Income Tax Deduction Certificate</h2>
+                            </div>
+
+                            <p class="mt-4"><strong>TAX YEAR 2025 – 2026 (Under Section 149 of Income Tax Ordinance 2001)</strong></p>
+
+                            <p class="mt-3">
+                                Certified that income tax has been deducted at source under Section 149 from the salary payments made to 
+                                <strong><t t-esc="doc.employee_id.name"/></strong> (CNIC: <strong><t t-esc="doc.employee_id.identification_id or 'N/A'"/></strong>) 
+                                by <strong><t t-esc="doc.company_id.name"/></strong>.
+                            </p>
+
+                            <table class="table table-bordered mt-3 mb-4" style="width: 100%; border: 1px solid #CBD5E1;">
+                                <thead style="background-color: #F1F5F9;">
+                                    <tr>
+                                        <th style="padding: 10px;">Tax Period</th>
+                                        <th style="padding: 10px;">Total Taxable Salary Paid</th>
+                                        <th style="padding: 10px; text-align: right;">Total Tax Withheld (PKR)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td style="padding: 10px;">July 01, 2025 – June 30, 2026</td>
+                                        <td style="padding: 10px;">PKR 1,800,000.00</td>
+                                        <td style="padding: 10px; text-align: right; font-weight: bold;">PKR 75,522.12</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <p class="mt-3">
+                                The tax withheld has been deposited into the Government Treasury / State Bank of Pakistan against official CPR numbers.
+                            </p>
+                        </t>
+
+                        <t t-else="">
+                            <div class="text-center my-4">
+                                <h2 style="font-weight: 800; color: #0F172A; text-transform: uppercase; letter-spacing: 1px; text-decoration: underline;"><t t-esc="doc.name"/></h2>
+                            </div>
+
+                            <p class="mt-4"><strong>TO WHOM IT MAY CONCERN</strong></p>
+
+                            <p class="mt-3">
+                                Official verification certificate issued for <strong><t t-esc="doc.employee_id.name"/></strong> 
+                                (Designation: <strong><t t-esc="doc.employee_id.job_title or 'Officer'"/></strong>) 
+                                employed at <strong><t t-esc="doc.company_id.name"/></strong>.
+                            </p>
+
+                            <p class="mt-3" t-if="doc.notes">
+                                <strong>Details / Remarks:</strong> <t t-esc="doc.notes"/>
+                            </p>
+                        </t>
+
+                        <!-- Signatures & Official Stamp Footer -->
+                        <div class="row mt-5 pt-5">
+                            <div class="col-6">
+                                <div style="border-top: 2px solid #0F172A; width: 200px; padding-top: 5px;">
+                                    <strong>Prepared By:</strong><br/>
+                                    HR Operations Executive
+                                </div>
+                            </div>
+                            <div class="col-6 text-end">
+                                <div style="border-top: 2px solid #0F172A; width: 200px; padding-top: 5px; float: right;">
+                                    <strong>Authorized Signatory:</strong><br/>
+                                    Head of Human Resources<br/>
+                                    <span t-esc="doc.company_id.name"/>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

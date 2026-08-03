@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Backend Action for Field Location Tracker -->
+    <record id="action_hr_field_geofence_tracker" model="ir.actions.act_url">
+        <field name="name">Field Location &amp; Geofence Tracker</field>
+        <field name="url">/hr/field/geofence</field>
+        <field name="target">self</field>
+    </record>
+
+    <!-- Menu item under HR / Attendance backend navigation -->
+    <menuitem id="menu_hr_field_geofence_tracker"
+              name="📍 Field Location &amp; Geofence Tracker"
+              parent="hr_attendance.menu_hr_attendance_root"
+              action="action_hr_field_geofence_tracker"
+              sequence="25"/>
+</odoo>

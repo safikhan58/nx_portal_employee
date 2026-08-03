@@ -1,0 +1,445 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Extension: Inject Advanced Feature Cards into Employee ESS Portal Home Dashboard -->
+    <template id="portal_my_home_advanced_extension" inherit_id="nx_employee_portal.portal_my_home_employee_portal" name="Advanced Portal Cards Extension">
+        <xpath expr="//div[hasclass('row', 'g-3', 'mb-4')]" position="inside">
+            <!-- Card 6: Salary Advance & Loans -->
+            <div class="col-md-6 col-lg-4">
+                <div class="ess-card-flat">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div class="ess-icon-flat" style="background-color: #F0FDF4; color: #166534;">
+                                <i class="fa fa-hand-holding-usd"></i>
+                            </div>
+                            <span class="badge rounded-1 px-2 py-1 small fw-semibold" style="background-color: #F0FDF4; color: #166534; border: 1px solid #BBF7D0;">Advances</span>
+                        </div>
+                        <h6 class="fw-bold text-dark mb-1">Salary Advances &amp; Loans</h6>
+                        <p class="text-muted small mb-2">Emergency advance salary &amp; loan plans.</p>
+
+                        <div class="bg-light p-2.5 rounded-1 mb-3 border text-start">
+                            <span class="text-muted small d-block text-uppercase fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.03em;">Active Loan Applications</span>
+                            <span class="ess-metric-flat" style="color: #166534;"><t t-esc="loan_count or 0"/> <small class="fs-6 text-muted fw-normal">Requests</small></span>
+                        </div>
+                    </div>
+                    <div>
+                        <a href="/my/loans" class="btn w-100 rounded-1 fw-semibold text-center small" style="background-color: #F0FDF4; color: #166534; border: 1px solid #BBF7D0;">
+                            <i class="fa fa-money me-1"></i> Apply Salary Advance
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 7: HR Document Vault -->
+            <div class="col-md-6 col-lg-4">
+                <div class="ess-card-flat">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div class="ess-icon-flat" style="background-color: #EFF6FF; color: #1D4ED8;">
+                                <i class="fa fa-folder-open"></i>
+                            </div>
+                            <span class="badge rounded-1 px-2 py-1 small fw-semibold" style="background-color: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE;">HR Vault</span>
+                        </div>
+                        <h6 class="fw-bold text-dark mb-1">HR Document Vault</h6>
+                        <p class="text-muted small mb-2">Salary certificates, tax &amp; experience letters.</p>
+
+                        <div class="bg-light p-2.5 rounded-1 mb-3 border text-start">
+                            <span class="text-muted small d-block text-uppercase fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.03em;">Issued HR Documents</span>
+                            <span class="ess-metric-flat" style="color: #1D4ED8;"><t t-esc="doc_count or 0"/> <small class="fs-6 text-muted fw-normal">Certificates</small></span>
+                        </div>
+                    </div>
+                    <div>
+                        <a href="/my/documents" class="btn w-100 rounded-1 fw-semibold text-center small" style="background-color: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE;">
+                            <i class="fa fa-file-text-o me-1"></i> Download HR Documents
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 8: Field Duty & Site Tracker -->
+            <div class="col-md-6 col-lg-4">
+                <div class="ess-card-flat">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div class="ess-icon-flat" style="background-color: #FAF5FF; color: #7E22CE;">
+                                <i class="fa fa-map-marker"></i>
+                            </div>
+                            <span class="badge rounded-1 px-2 py-1 small fw-semibold" style="background-color: #FAF5FF; color: #7E22CE; border: 1px solid #E9D5FF;">Field Operations</span>
+                        </div>
+                        <h6 class="fw-bold text-dark mb-1">Field Duty &amp; Site Tracker</h6>
+                        <p class="text-muted small mb-2">Assigned site visits &amp; GPS field check-in.</p>
+
+                        <div class="bg-light p-2.5 rounded-1 mb-3 border text-start">
+                            <span class="text-muted small d-block text-uppercase fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.03em;">Active Field Duties</span>
+                            <span class="ess-metric-flat" style="color: #7E22CE;"><t t-esc="field_duty_count or 0"/> <small class="fs-6 text-muted fw-normal">Duties</small></span>
+                        </div>
+                    </div>
+                    <div>
+                        <a href="/my/field_duties" class="btn w-100 rounded-1 fw-semibold text-center small" style="background-color: #FAF5FF; color: #7E22CE; border: 1px solid #E9D5FF;">
+                            <i class="fa fa-crosshairs me-1"></i> View Field Duties
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- Template: My Salary Advances & Loans Page -->
+    <template id="portal_my_loans" name="My Salary Advances &amp; Loans">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">Salary Advances &amp; Loan Requests</t>
+            </t>
+
+            <div class="container my-4 text-start">
+                <t t-if="error_msg">
+                    <div class="alert alert-danger rounded-1 mb-4 d-flex align-items-center gap-2">
+                        <i class="fa fa-exclamation-circle fs-5"></i>
+                        <div><t t-esc="error_msg"/></div>
+                    </div>
+                </t>
+                <t t-if="success_msg">
+                    <div class="alert alert-success rounded-1 mb-4 d-flex align-items-center gap-2">
+                        <i class="fa fa-check-circle fs-5"></i>
+                        <div><t t-esc="success_msg"/></div>
+                    </div>
+                </t>
+
+                <div class="card shadow-none border rounded-1 mb-4" style="background-color: #F8FAFC;">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <h5 class="fw-bold text-dark mb-1"><i class="fa fa-hand-holding-usd text-success me-2"></i> Employee Salary Advance Portal</h5>
+                                <p class="text-muted small mb-0">Apply for emergency salary advances and short-term loan repayment plans.</p>
+                            </div>
+                            <button class="btn btn-success rounded-1 px-3 fw-semibold small" data-bs-toggle="collapse" data-bs-target="#loan_form_collapse" style="background-color: #059669; border-color: #047857;">
+                                <i class="fa fa-plus me-1"></i> Apply New Salary Advance
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loan Form Collapse -->
+                <div class="collapse mb-4" id="loan_form_collapse">
+                    <div class="card shadow-sm border-0 rounded-4">
+                        <div class="card-header bg-light fw-bold text-dark py-3">
+                            Apply for Salary Advance / Loan
+                        </div>
+                        <div class="card-body p-4">
+                            <form action="/my/loan/create" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">Loan Purpose / Reason</label>
+                                        <input type="text" name="name" class="form-control rounded-3" placeholder="e.g. Medical Emergency / Family Expenses" required="required"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">Requested Amount (PKR)</label>
+                                        <input type="number" step="100" name="amount" class="form-control rounded-3" placeholder="e.g. 50000" required="required"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">Desired Monthly Deduction (PKR)</label>
+                                        <input type="number" step="100" name="monthly_installment" class="form-control rounded-3" placeholder="e.g. 10000" required="required"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">Additional Justification</label>
+                                        <input type="text" name="notes" class="form-control rounded-3" placeholder="Notes for HR approval"/>
+                                    </div>
+                                    <div class="col-12 text-end">
+                                        <button type="submit" class="btn btn-success px-4 rounded-pill fw-semibold">Submit Application</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loans History Table -->
+                <div class="card shadow-none border rounded-1 overflow-hidden">
+                    <div class="card-header bg-white py-3 fw-bold text-dark border-bottom">
+                        <i class="fa fa-list me-2 text-success"></i> My Salary Advances &amp; Loans History
+                    </div>
+                    <div class="card-body p-0">
+                        <t t-if="not loans">
+                            <div class="p-4 text-center text-muted">No salary advance or loan requests recorded.</div>
+                        </t>
+                        <t t-else="">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light text-uppercase small fw-semibold">
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Purpose / Reason</th>
+                                        <th>Requested Amount</th>
+                                        <th>Monthly Installment</th>
+                                        <th class="text-end">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="loans" t-as="l">
+                                        <tr>
+                                            <td class="fw-semibold small"><t t-esc="l.request_date"/></td>
+                                            <td><strong class="text-dark"><t t-esc="l.name"/></strong></td>
+                                            <td class="fw-bold text-dark">PKR <t t-esc="'{:,.0f}'.format(l.amount)"/></td>
+                                            <td>PKR <t t-esc="'{:,.0f}'.format(l.monthly_installment)"/> / mo</td>
+                                            <td class="text-end">
+                                                <t t-if="l.state == 'approved'">
+                                                    <span class="badge bg-success rounded-1 px-3 py-1 fw-semibold">Approved</span>
+                                                </t>
+                                                <t t-elif="l.state == 'submitted'">
+                                                    <span class="badge bg-warning text-dark rounded-1 px-3 py-1 fw-semibold">Pending HR Approval</span>
+                                                </t>
+                                                <t t-elif="l.state == 'paid'">
+                                                    <span class="badge bg-info text-white rounded-1 px-3 py-1 fw-semibold">Disbursed / Active</span>
+                                                </t>
+                                                <t t-else="">
+                                                    <span class="badge bg-secondary rounded-1 px-3 py-1 fw-semibold"><t t-esc="l.state"/></span>
+                                                </t>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Template: HR Document Vault Page -->
+    <template id="portal_my_documents" name="HR Document Vault">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">HR Document Vault &amp; Certificates</t>
+            </t>
+
+            <div class="container my-4 text-start">
+                <t t-if="error_msg">
+                    <div class="alert alert-danger rounded-1 mb-4 d-flex align-items-center gap-2">
+                        <i class="fa fa-exclamation-circle fs-5"></i>
+                        <div><t t-esc="error_msg"/></div>
+                    </div>
+                </t>
+                <t t-if="success_msg">
+                    <div class="alert alert-success rounded-1 mb-4 d-flex align-items-center gap-2">
+                        <i class="fa fa-check-circle fs-5"></i>
+                        <div><t t-esc="success_msg"/></div>
+                    </div>
+                </t>
+
+                <div class="card shadow-none border rounded-1 mb-4" style="background-color: #F8FAFC;">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <h5 class="fw-bold text-dark mb-1"><i class="fa fa-folder-open text-primary me-2"></i> Employee Document Vault</h5>
+                                <p class="text-muted small mb-0">Download official HR documents, salary certificates, and FBR annual tax statements.</p>
+                            </div>
+                            <button class="btn btn-primary rounded-1 px-3 fw-semibold small" data-bs-toggle="collapse" data-bs-target="#doc_form_collapse">
+                                <i class="fa fa-plus me-1"></i> Request HR Certificate
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Document Request Collapse -->
+                <div class="collapse mb-4" id="doc_form_collapse">
+                    <div class="card shadow-sm border-0 rounded-4">
+                        <div class="card-header bg-light fw-bold text-dark py-3">
+                            Request Official HR Document / Certificate
+                        </div>
+                        <div class="card-body p-4">
+                            <form action="/my/document/request" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">Document Purpose / Title</label>
+                                        <input type="text" name="name" class="form-control rounded-3" placeholder="e.g. Salary Certificate for Bank Account Opening" required="required"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">Certificate Type</label>
+                                        <select name="document_type" class="form-select rounded-3" required="required">
+                                            <option value="salary_certificate">Salary Certificate</option>
+                                            <option value="experience_letter">Experience &amp; Employment Letter</option>
+                                            <option value="tax_certificate">FBR Annual Tax Deduction Certificate</option>
+                                            <option value="contract">Employment Contract Copy</option>
+                                            <option value="other">Other HR Document</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold">Specific Instructions for HR</label>
+                                        <input type="text" name="notes" class="form-control rounded-3" placeholder="Addressed to specific bank or authority if required..."/>
+                                    </div>
+                                    <div class="col-12 text-end">
+                                        <button type="submit" class="btn btn-primary px-4 rounded-pill fw-semibold">Submit Request</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Document Vault Table -->
+                <div class="card shadow-none border rounded-1 overflow-hidden">
+                    <div class="card-header bg-white py-3 fw-bold text-dark border-bottom">
+                        <i class="fa fa-file-text me-2 text-primary"></i> My HR Documents &amp; Certificates
+                    </div>
+                    <div class="card-body p-0">
+                        <t t-if="not documents">
+                            <div class="p-4 text-center text-muted">No HR documents issued yet.</div>
+                        </t>
+                        <t t-else="">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light text-uppercase small fw-semibold">
+                                    <tr>
+                                        <th>Document Title</th>
+                                        <th>Type</th>
+                                        <th>Request Date</th>
+                                        <th>Issued Date</th>
+                                        <th class="text-end">Download / Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="documents" t-as="d">
+                                        <tr>
+                                            <td>
+                                                <strong class="text-dark"><t t-esc="d.name"/></strong>
+                                                <t t-if="d.state == 'rejected' and d.rejection_reason">
+                                                    <div class="small text-danger mt-1">
+                                                        <i class="fa fa-info-circle me-1"></i> <strong>Rejection Reason:</strong> <t t-esc="d.rejection_reason"/>
+                                                    </div>
+                                                </t>
+                                            </td>
+                                            <td>
+                                                <span class="badge rounded-1 px-2 py-1 small fw-semibold" style="background-color: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE;">
+                                                    <t t-esc="dict(d._fields['document_type'].selection).get(d.document_type)"/>
+                                                </span>
+                                            </td>
+                                            <td class="small"><t t-esc="d.request_date"/></td>
+                                            <td class="small"><t t-esc="d.date_issued or 'Pending'"/></td>
+                                            <td class="text-end">
+                                                <t t-if="d.state == 'issued' and d.file_binary">
+                                                    <a t-attf-href="/web/content/nx.hr.document/#{d.id}/file_binary/#{d.file_name or 'HR_Document.pdf'}?download=true" class="btn btn-sm btn-outline-primary rounded-1 fw-semibold">
+                                                        <i class="fa fa-download me-1"></i> Download PDF
+                                                    </a>
+                                                </t>
+                                                <t t-elif="d.state == 'rejected'">
+                                                    <span class="badge bg-danger rounded-1 px-3 py-1 fw-semibold">Rejected</span>
+                                                </t>
+                                                <t t-else="">
+                                                    <span class="badge bg-warning text-dark rounded-1 px-3 py-1 fw-semibold">HR Processing</span>
+                                                </t>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Template: Field Duty & Site Tracker Page -->
+    <template id="portal_my_field_duties" name="Field Duty Tracker">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">Field Duty &amp; Site Inspection Tracker</t>
+            </t>
+
+            <div class="container my-4 text-start">
+                <t t-if="error_msg">
+                    <div class="alert alert-danger rounded-1 mb-4 d-flex align-items-center gap-2">
+                        <i class="fa fa-exclamation-circle fs-5"></i>
+                        <div><t t-esc="error_msg"/></div>
+                    </div>
+                </t>
+                <t t-if="success_msg">
+                    <div class="alert alert-success rounded-1 mb-4 d-flex align-items-center gap-2">
+                        <i class="fa fa-check-circle fs-5"></i>
+                        <div><t t-esc="success_msg"/></div>
+                    </div>
+                </t>
+
+                <div class="card shadow-none border rounded-1 mb-4" style="background-color: #F8FAFC;">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <h5 class="fw-bold text-dark mb-1"><i class="fa fa-crosshairs text-purple me-2" style="color: #7E22CE;"></i> Assigned Site Inspection Duties</h5>
+                                <p class="text-muted small mb-0">Perform site visits, record field GPS check-ins, and upload operational proofs.</p>
+                            </div>
+                            <span class="badge rounded-1 px-3 py-2 fw-semibold" style="background-color: #FAF5FF; color: #7E22CE; border: 1px solid #E9D5FF;">
+                                Total Assigned: <t t-esc="duty_count or 0"/>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Field Duties Table -->
+                <div class="card shadow-none border rounded-1 overflow-hidden">
+                    <div class="card-header bg-white py-3 fw-bold text-dark border-bottom">
+                        <i class="fa fa-map-marker me-2" style="color: #7E22CE;"></i> Field Operational Assignments
+                    </div>
+                    <div class="card-body p-0">
+                        <t t-if="not duties">
+                            <div class="p-4 text-center text-muted">No assigned field duties or site visits found.</div>
+                        </t>
+                        <t t-else="">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light text-uppercase small fw-semibold">
+                                    <tr>
+                                        <th>Duty Title</th>
+                                        <th>Site Location</th>
+                                        <th>Assigned Date</th>
+                                        <th>Target GPS</th>
+                                        <th class="text-end">Site Check-In Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="duties" t-as="dt">
+                                        <tr>
+                                            <td>
+                                                <strong class="d-block text-dark"><t t-esc="dt.name"/></strong>
+                                                <small class="text-muted"><t t-esc="dt.description or 'No extra notes'"/></small>
+                                            </td>
+                                            <td>
+                                                <span class="badge rounded-1 px-2 py-1 small fw-semibold" style="background-color: #F1F5F9; color: #334155; border: 1px solid #CBD5E1;">
+                                                    📍 <t t-esc="dt.site_name"/>
+                                                </span>
+                                            </td>
+                                            <td class="small"><t t-esc="dt.assigned_date"/></td>
+                                            <td class="small font-monospace">
+                                                <t t-esc="dt.target_latitude"/>, <t t-esc="dt.target_longitude"/>
+                                            </td>
+                                            <td class="text-end">
+                                                <t t-if="dt.state == 'assigned'">
+                                                    <form action="/my/field_duty/checkin" method="post" class="d-inline-block js_field_duty_geo_form">
+                                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                        <input type="hidden" name="duty_id" t-att-value="dt.id"/>
+                                                        <input type="hidden" name="latitude" class="js_geo_lat"/>
+                                                        <input type="hidden" name="longitude" class="js_geo_lng"/>
+                                                        <button type="submit" class="btn btn-sm btn-purple rounded-1 fw-semibold text-white px-3 py-1" style="background-color: #7E22CE;">
+                                                            <i class="fa fa-map-marker me-1"></i> Confirm Site Check-In
+                                                        </button>
+                                                    </form>
+                                                </t>
+                                                <t t-elif="dt.state == 'checked_in'">
+                                                    <span class="badge bg-success rounded-1 px-3 py-1.5 fw-semibold">Checked In at Site</span>
+                                                </t>
+                                                <t t-else="">
+                                                    <span class="badge bg-secondary rounded-1 px-3 py-1.5 fw-semibold"><t t-esc="dt.state"/></span>
+                                                </t>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

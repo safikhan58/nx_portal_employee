@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_portal_announcement_portal,access_portal_announcement_portal,model_almaymaar_portal_announcement,base.group_portal,1,0,0,0
+access_portal_announcement_hr_user,access_portal_announcement_hr_user,model_almaymaar_portal_announcement,hr.group_hr_user,1,1,1,1
+access_portal_announcement_manager,access_portal_announcement_manager,model_almaymaar_portal_announcement,group_almaymaar_portal_manager,1,1,1,1
+access_hr_payslip_portal,access_hr_payslip_portal,hr_payroll.model_hr_payslip,base.group_portal,1,0,0,0
+access_hr_attendance_portal,access_hr_attendance_portal,hr_attendance.model_hr_attendance,base.group_portal,1,0,0,0
+access_hr_leave_portal,access_hr_leave_portal,hr_holidays.model_hr_leave,base.group_portal,1,0,1,0
+access_hr_expense_portal,access_hr_expense_portal,hr_expense.model_hr_expense,base.group_portal,1,1,1,0

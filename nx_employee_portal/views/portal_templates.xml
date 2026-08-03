@@ -1,0 +1,1274 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ESS Portal Dashboard Redesign - Flat Enterprise Desktop UI/UX -->
+    <template id="portal_my_home_employee_portal" name="Employee ESS Portal Home" inherit_id="portal.portal_my_home" priority="99">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="replace">
+            <style>
+                .ess-flat-container {
+                    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+                    background-color: #F8FAFC;
+                    padding-bottom: 2rem;
+                }
+                .ess-banner-flat {
+                    background-color: #0F172A;
+                    border: 1px solid #1E293B;
+                    border-radius: 4px;
+                    color: #FFFFFF;
+                    padding: 1.25rem 1.5rem;
+                }
+                .ess-card-flat {
+                    background: #FFFFFF;
+                    border: 1px solid #E2E8F0;
+                    border-radius: 4px;
+                    padding: 1.25rem;
+                    height: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: space-between;
+                    text-align: left;
+                }
+                .ess-icon-flat {
+                    width: 40px;
+                    height: 40px;
+                    border-radius: 4px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 1.2rem;
+                }
+                .ess-metric-flat {
+                    font-size: 1.4rem;
+                    font-weight: 700;
+                    color: #0F172A;
+                    line-height: 1.2;
+                }
+                .ess-btn-flat-checkin {
+                    background-color: #059669;
+                    color: #FFFFFF !important;
+                    border: 1px solid #047857;
+                    border-radius: 4px;
+                    font-weight: 600;
+                    padding: 0.5rem 1.25rem;
+                }
+                .ess-btn-flat-checkout {
+                    background-color: #DC2626;
+                    color: #FFFFFF !important;
+                    border: 1px solid #B91C1C;
+                    border-radius: 4px;
+                    font-weight: 600;
+                    padding: 0.5rem 1.25rem;
+                }
+                .ess-btn-flat-action {
+                    background-color: #4338CA;
+                    color: #FFFFFF !important;
+                    border: 1px solid #3730A3;
+                    border-radius: 4px;
+                    font-weight: 600;
+                    font-size: 0.85rem;
+                    padding: 0.45rem 1rem;
+                }
+                .ess-btn-flat-action:hover {
+                    background-color: #3730A3;
+                }
+                .ess-table-dense th, .ess-table-dense td {
+                    padding: 0.6rem 0.8rem;
+                    font-size: 0.85rem;
+                }
+            </style>
+
+            <div class="ess-flat-container">
+                <t t-if="employee">
+                    <!-- SECTION 1: Employee-Centric Greeting & Duty Status Banner -->
+                    <div class="ess-banner-flat mb-4 text-start p-4" style="background-color: #0F172A; border: 1px solid #1E293B; border-radius: 6px;">
+                        <div class="row align-items-center g-3">
+                            <div class="col-lg-7">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="avatar-box text-white fw-bold d-flex align-items-center justify-content-center flex-shrink-0" style="width: 52px; height: 52px; background-color: #4338CA; border-radius: 6px; font-size: 1.4rem;">
+                                        <t t-esc="employee.name[0] if employee.name else 'E'"/>
+                                    </div>
+                                    <div>
+                                        <h2 class="fw-bold text-white mb-0" style="font-size: 1.5rem; letter-spacing: -0.02em;">
+                                            Welcome back, <t t-esc="employee.name"/>!
+                                        </h2>
+                                        <p class="mb-0 text-slate-400 small" style="color: #94A3B8; font-size: 0.88rem;">
+                                            <i class="fa fa-briefcase me-1" style="color: #818CF8;"></i> <t t-esc="employee.job_title or 'Team Member'"/>
+                                            <t t-if="employee.department_id">
+                                                <span class="mx-2">•</span> 
+                                                <i class="fa fa-building-o me-1"></i> <t t-esc="employee.department_id.name"/>
+                                            </t>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-5 text-lg-end text-start">
+                                <div class="d-inline-block bg-slate-900 border p-3 rounded-1 text-start" style="background-color: #1E293B; border-color: #334155; min-width: 240px;">
+                                    <t t-if="open_attendance">
+                                        <div class="d-flex align-items-center justify-content-between mb-2">
+                                            <span class="badge bg-success text-white px-2 py-1 rounded-1 fw-medium" style="font-size: 0.75rem;">
+                                                🟢 ON DUTY
+                                            </span>
+                                            <small class="text-slate-400" style="color: #94A3B8; font-size: 0.75rem;">
+                                                Since <t t-esc="open_attendance.check_in" t-options="{'widget': 'datetime'}"/>
+                                            </small>
+                                        </div>
+                                        <form action="/my/attendance/toggle" method="post" class="js_attendance_geo_form">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            <input type="hidden" name="latitude" class="js_geo_lat"/>
+                                            <input type="hidden" name="longitude" class="js_geo_lng"/>
+                                            <button type="submit" class="btn btn-danger w-100 rounded-1 fw-bold py-2" style="background-color: #DC2626; border-color: #B91C1C; font-size: 0.88rem;">
+                                                <i class="fa fa-sign-out me-1"></i> Check Out Shift
+                                            </button>
+                                        </form>
+                                    </t>
+                                    <t t-else="">
+                                        <div class="d-flex align-items-center justify-content-between mb-2">
+                                            <span class="badge text-white px-2 py-1 rounded-1 fw-medium" style="font-size: 0.75rem; background-color: #475569;">
+                                                ⚪ OFF DUTY
+                                            </span>
+                                            <small class="text-slate-400" style="color: #94A3B8; font-size: 0.75rem;">
+                                                Ready to start?
+                                            </small>
+                                        </div>
+                                        <form action="/my/attendance/toggle" method="post" class="js_attendance_geo_form">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            <input type="hidden" name="latitude" class="js_geo_lat"/>
+                                            <input type="hidden" name="longitude" class="js_geo_lng"/>
+                                            <button type="submit" class="btn btn-success w-100 rounded-1 fw-bold py-2" style="background-color: #059669; border-color: #047857; font-size: 0.88rem;">
+                                                <i class="fa fa-sign-in me-1"></i> Quick Check In
+                                            </button>
+                                        </form>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 2: Employee-Centric Action & Metric Cards (6 x 4-col Grid) -->
+                    <div class="row g-3 mb-4">
+                        <!-- Card 1: Attendance & Shift Hours -->
+                        <div class="col-md-6 col-lg-4">
+                            <div class="ess-card-flat">
+                                <div>
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div class="ess-icon-flat" style="background-color: #EEF2FF; color: #4338CA;">
+                                            <i class="fa fa-calendar-check-o"></i>
+                                        </div>
+                                        <span class="badge rounded-1 px-2 py-1 small fw-semibold" style="background-color: #EEF2FF; color: #4338CA; border: 1px solid #C7D2FE;">Attendance</span>
+                                    </div>
+                                    <h6 class="fw-bold text-dark mb-1">My Shift Hours</h6>
+                                    <p class="text-muted small mb-2">Check-in history &amp; monthly hours.</p>
+
+                                    <div class="bg-light p-2.5 rounded-1 mb-3 border text-start">
+                                        <span class="text-muted small d-block text-uppercase fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.03em;">Worked This Month</span>
+                                        <span class="ess-metric-flat" style="color: #1E293B;"><t t-esc="monthly_worked_hours or 0.0"/> <small class="fs-6 text-muted fw-normal">hrs</small></span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <a href="/my/attendance/history" class="btn ess-btn-flat-action w-100 text-center">
+                                        <i class="fa fa-clock-o me-1"></i> View Attendance History
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Time Off & Leaves -->
+                        <div class="col-md-6 col-lg-4">
+                            <div class="ess-card-flat">
+                                <div>
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div class="ess-icon-flat" style="background-color: #ECFDF5; color: #047857;">
+                                            <i class="fa fa-plane"></i>
+                                        </div>
+                                        <span class="badge rounded-1 px-2 py-1 small fw-semibold" style="background-color: #ECFDF5; color: #047857; border: 1px solid #A7F3D0;">Leaves</span>
+                                    </div>
+                                    <h6 class="fw-bold text-dark mb-1">My Time Off</h6>
+                                    <p class="text-muted small mb-2">Leave balance &amp; request history.</p>
+
+                                    <div class="bg-light p-2.5 rounded-1 mb-3 border text-start">
+                                        <span class="text-muted small d-block text-uppercase fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.03em;">Available Leave Balance</span>
+                                        <span class="ess-metric-flat" style="color: #047857;"><t t-esc="remaining_leave_days or 18.0"/> <small class="fs-6 text-muted fw-normal">Days</small></span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <a href="/my/leaves" class="btn w-100 rounded-1 fw-semibold text-center small" style="background-color: #ECFDF5; color: #047857; border: 1px solid #A7F3D0;">
+                                        <i class="fa fa-calendar-plus-o me-1"></i> Request Time Off
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Payslips & Salary -->
+                        <div class="col-md-6 col-lg-4">
+                            <div class="ess-card-flat">
+                                <div>
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div class="ess-icon-flat" style="background-color: #F1F5F9; color: #1E293B;">
+                                            <i class="fa fa-money"></i>
+                                        </div>
+                                        <span class="badge rounded-1 px-2 py-1 small fw-semibold" style="background-color: #F1F5F9; color: #1E293B; border: 1px solid #CBD5E1;">Payroll</span>
+                                    </div>
+                                    <h6 class="fw-bold text-dark mb-1">My Salary &amp; Payslips</h6>
+                                    <p class="text-muted small mb-2">Monthly income breakdown &amp; slips.</p>
+
+                                    <div class="bg-light p-2.5 rounded-1 mb-3 border text-start">
+                                        <span class="text-muted small d-block text-uppercase fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.03em;">Latest Net Salary</span>
+                                        <span class="ess-metric-flat" style="color: #0F172A;">
+                                            <t t-if="latest_payslip">PKR <t t-esc="'{:,.0f}'.format(latest_payslip.net_wage)"/></t>
+                                            <t t-else="">PKR 73,706</t>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <a href="/my/payslips" class="btn w-100 rounded-1 fw-semibold text-center small" style="background-color: #F8FAFC; color: #1E293B; border: 1px solid #CBD5E1;">
+                                        <i class="fa fa-file-pdf-o me-1"></i> View Payslips
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 4: Expense Claims -->
+                        <div class="col-md-6 col-lg-4">
+                            <div class="ess-card-flat">
+                                <div>
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div class="ess-icon-flat" style="background-color: #ECFEFF; color: #0E7490;">
+                                            <i class="fa fa-credit-card"></i>
+                                        </div>
+                                        <span class="badge rounded-1 px-2 py-1 small fw-semibold" style="background-color: #ECFEFF; color: #0E7490; border: 1px solid #A5F3FC;">Expenses</span>
+                                    </div>
+                                    <h6 class="fw-bold text-dark mb-1">My Reimbursements</h6>
+                                    <p class="text-muted small mb-2">Out-of-pocket expenses &amp; claims.</p>
+
+                                    <div class="bg-light p-2.5 rounded-1 mb-3 border text-start">
+                                        <span class="text-muted small d-block text-uppercase fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.03em;">Pending Claims</span>
+                                        <span class="ess-metric-flat" style="color: #0E7490;"><t t-esc="pending_expense_count or 0"/> <small class="fs-6 text-muted fw-normal">Claims</small></span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <a href="/my/expenses" class="btn w-100 rounded-1 fw-semibold text-center small" style="background-color: #ECFEFF; color: #0E7490; border: 1px solid #A5F3FC;">
+                                        <i class="fa fa-plus-circle me-1"></i> Submit Expense Claim
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 5: Company Announcements -->
+                        <div class="col-md-6 col-lg-4">
+                            <div class="ess-card-flat">
+                                <div>
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div class="ess-icon-flat" style="background-color: #FFFBEB; color: #B45309;">
+                                            <i class="fa fa-bullhorn"></i>
+                                        </div>
+                                        <span class="badge rounded-1 px-2 py-1 small fw-semibold" style="background-color: #FFFBEB; color: #B45309; border: 1px solid #FDE68A;">Notices</span>
+                                    </div>
+                                    <h6 class="fw-bold text-dark mb-1">Company Announcements</h6>
+                                    <p class="text-muted small mb-2">Official updates &amp; office news.</p>
+
+                                    <div class="bg-light p-2.5 rounded-1 mb-3 border text-start">
+                                        <span class="text-muted small d-block text-uppercase fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.03em;">Active Notices</span>
+                                        <span class="ess-metric-flat" style="color: #B45309;"><t t-esc="announcement_count or 0"/> <small class="fs-6 text-muted fw-normal">Active</small></span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <a href="/my/announcements" class="btn w-100 rounded-1 fw-semibold text-center small" style="background-color: #FFFBEB; color: #B45309; border: 1px solid #FDE68A;">
+                                        <i class="fa fa-bell-o me-1"></i> Read Company News
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- SECTION 3: 12-Column Split View (7 Cols Table + 5 Cols Broadcasts) -->
+                    <div class="row g-3 mb-4 text-start align-items-stretch">
+                        <!-- Left 7 Columns: Compact Operational Attendance Log Table -->
+                        <div class="col-lg-7 d-flex">
+                            <div class="card border rounded-1 shadow-none w-100 h-100">
+                                <div class="card-header bg-white border-bottom py-2.5 d-flex justify-content-between align-items-center">
+                                    <h6 class="fw-bold text-dark mb-0"><i class="fa fa-history text-indigo-600 me-2" style="color: #4338CA;"></i> My Recent Shift Logs</h6>
+                                    <a href="/my/attendance/history" class="btn btn-sm btn-outline-secondary rounded-1 px-2.5 py-1 small">Full Log</a>
+                                </div>
+                                <div class="card-body p-0 table-responsive">
+                                    <table class="table table-hover align-middle mb-0 text-dark ess-table-dense">
+                                        <thead class="table-light text-uppercase fw-semibold border-bottom" style="font-size: 0.72rem; letter-spacing: 0.04em;">
+                                            <tr>
+                                                <th class="text-nowrap" style="width: 18%;">Date</th>
+                                                <th class="text-nowrap" style="width: 24%;">Check In</th>
+                                                <th class="text-nowrap" style="width: 24%;">Check Out</th>
+                                                <th class="text-nowrap" style="width: 14%;">Hours</th>
+                                                <th class="text-nowrap" style="width: 20%;">Location</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-if="not recent_attendances">
+                                                <tr><td colspan="5" class="text-center p-3 text-muted">No attendance logs available.</td></tr>
+                                            </t>
+                                            <t t-foreach="recent_attendances or []" t-as="att">
+                                                <tr>
+                                                    <td class="fw-bold text-nowrap" style="font-size: 0.78rem;"><t t-esc="att.check_in" t-options="{'widget': 'date'}"/></td>
+                                                    <td class="text-dark text-nowrap" style="font-size: 0.78rem;"><t t-esc="att.check_in" t-options="{'widget': 'datetime'}"/></td>
+                                                    <td class="text-nowrap" style="font-size: 0.78rem;">
+                                                        <t t-if="att.check_out"><t t-esc="att.check_out" t-options="{'widget': 'datetime'}"/></t>
+                                                        <t t-else=""><span class="badge bg-success rounded-1 px-2 py-0.5" style="font-size: 0.72rem;">Active</span></t>
+                                                    </td>
+                                                    <td class="fw-semibold text-nowrap" style="font-size: 0.78rem;"><t t-esc="'%.1f' % att.worked_hours"/> hrs</td>
+                                                    <td class="text-nowrap">
+                                                        <span class="badge rounded-1 px-2 py-1 fw-medium" style="background-color: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; font-size: 0.72rem;">
+                                                            📍 Head Office
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right 5 Columns: Company Broadcast Timeline -->
+                        <div class="col-lg-5 d-flex">
+                            <div class="card border rounded-1 shadow-none w-100 h-100">
+                                <div class="card-header bg-white border-bottom py-2.5 d-flex align-items-center justify-content-between">
+                                    <h6 class="fw-bold text-dark mb-0"><i class="fa fa-bullhorn text-amber-600 me-2" style="color: #D97706;"></i> Notice Board &amp; News</h6>
+                                    <a href="/my/announcements" class="btn btn-sm btn-outline-secondary rounded-1 px-2.5 py-1 small">All Notices</a>
+                                </div>
+                                <div class="card-body p-0">
+                                    <t t-if="not recent_announcements">
+                                        <div class="text-muted p-4 text-center small">No active broadcasts.</div>
+                                    </t>
+                                    <t t-else="">
+                                        <div class="list-group list-group-flush small">
+                                            <t t-foreach="recent_announcements" t-as="anc">
+                                                <div class="list-group-item p-3 border-bottom">
+                                                    <div class="d-flex justify-content-between align-items-start mb-1">
+                                                        <strong class="text-dark d-block"><t t-esc="anc.name"/></strong>
+                                                        <t t-if="anc.priority == '2'">
+                                                            <span class="badge bg-danger rounded-1 px-2 py-0.5">Urgent</span>
+                                                        </t>
+                                                        <t t-elif="anc.priority == '1'">
+                                                            <span class="badge bg-warning text-dark rounded-1 px-2 py-0.5">Important</span>
+                                                        </t>
+                                                    </div>
+                                                    <div class="text-muted small mb-1">
+                                                        <t t-out="anc.content"/>
+                                                    </div>
+                                                    <small class="text-secondary"><i class="fa fa-clock-o me-1"></i><t t-esc="anc.date_start" t-options="{'widget': 'date'}"/></small>
+                                                </div>
+                                            </t>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- Non-employee customer fallback -->
+                <t t-else="">
+                    <div class="o_portal_docs row g-3">
+                        <t t-call="portal.portal_docs_entry">
+                            <t t-set="title">My Attendance &amp; Check-In</t>
+                            <t t-set="url" t-value="'/my/attendance'"/>
+                            <t t-set="placeholder_count" t-value="'attendance_count'"/>
+                            <t t-set="icon" t-value="'/hr_attendance/static/description/icon.png'"/>
+                        </t>
+                        <t t-call="portal.portal_docs_entry">
+                            <t t-set="title">My Payslips &amp; Salary</t>
+                            <t t-set="url" t-value="'/my/payslips'"/>
+                            <t t-set="placeholder_count" t-value="'payslip_count'"/>
+                            <t t-set="icon" t-value="'/hr_payroll/static/description/icon.png'"/>
+                        </t>
+                    </div>
+                </t>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- Template: No Linked Employee Profile -->
+    <template id="portal_no_employee_profile" name="No Employee Profile Error">
+        <t t-call="portal.portal_layout">
+            <div class="container mt32 mb32">
+                <div class="alert alert-warning text-center rounded-4 shadow-sm border-0 p-4" role="alert">
+                    <h4 class="alert-heading fw-bold"><i class="fa fa-exclamation-triangle me-2"></i> Employee Profile Not Linked</h4>
+                    <p>Your user account is not currently linked to an active HR Employee record in Almaymaar HRMIS.</p>
+                    <hr/>
+                    <p class="mb-0 small text-muted">Please contact the HR Department to set your user account on your Employee record.</p>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Template: My Attendance Page -->
+    <template id="portal_my_attendance" name="My Attendance">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">My Attendance &amp; Web Check-In</t>
+            </t>
+
+            <div class="container my-4 text-start">
+                <!-- Control Banner Card -->
+                <div class="card shadow-sm mb-4 border-0 rounded-4 overflow-hidden">
+                    <div class="card-body p-4 text-center bg-light">
+                        <span class="badge px-3 py-2 rounded-pill fw-semibold mb-2" style="background-color: #0F172A; color: #38BDF8; border: 1px solid #0284C7; font-size: 0.85rem;">
+                            <i class="fa fa-map-marker me-1"></i> Web &amp; GPS Attendance Terminal
+                        </span>
+                        <h3 class="fw-bold text-dark mb-1">Employee Web Check-In</h3>
+                        <p class="text-muted mb-4">Logged as <strong class="text-dark"><t t-esc="employee.name"/></strong> (<t t-esc="employee.department_id.name or 'General'"/>)</p>
+                        
+                        <div class="mb-4">
+                            <t t-if="open_attendance">
+                                <div class="badge fs-6 px-4 py-3 rounded-pill" style="background-color: #ECFDF5; color: #047857; border: 1px solid #6EE7B7; font-weight: 700;">
+                                    <i class="fa fa-dot-circle-o fa-pulse me-2"></i> Active Check-In Session since <t t-esc="open_attendance.check_in" t-options="{'widget': 'datetime'}"/>
+                                </div>
+                            </t>
+                            <t t-else="">
+                                <div class="badge fs-6 px-4 py-3 rounded-pill" style="background-color: #F1F5F9; color: #334155; border: 1px solid #94A3B8; font-weight: 700;">
+                                    <i class="fa fa-circle-o me-2"></i> Currently Checked Out
+                                </div>
+                            </t>
+                        </div>
+
+                        <form action="/my/attendance/toggle" method="post" id="attendance_toggle_form">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="latitude" id="geo_latitude"/>
+                            <input type="hidden" name="longitude" id="geo_longitude"/>
+
+                            <t t-if="open_attendance">
+                                <button type="submit" class="btn btn-danger btn-lg px-5 py-3 rounded-3 shadow-sm fw-bold" style="background-color: #DC2626; border-color: #B91C1C; color: #FFFFFF; font-size: 1.1rem;">
+                                    <i class="fa fa-sign-out me-2"></i> Check Out Shift Now
+                                </button>
+                            </t>
+                            <t t-else="">
+                                <button type="submit" class="btn btn-success btn-lg px-5 py-3 rounded-3 shadow-sm fw-bold" style="background-color: #059669; border-color: #047857; color: #FFFFFF; font-size: 1.1rem;">
+                                    <i class="fa fa-sign-in me-2"></i> Check In Shift Now
+                                </button>
+                            </t>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- History Card -->
+                <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+                    <div class="card-header bg-white py-3 fw-bold text-dark border-bottom">
+                        <i class="fa fa-calendar me-2 text-primary"></i> Attendance Log History
+                    </div>
+                    <div class="card-body p-0">
+                        <t t-if="not attendances">
+                            <div class="p-4 text-center text-muted">No attendance logs recorded yet.</div>
+                        </t>
+                        <t t-else="">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Check In Time</th>
+                                        <th>Check Out Time</th>
+                                        <th class="text-end">Worked Hours</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="attendances" t-as="att">
+                                        <tr>
+                                            <td class="fw-semibold"><t t-esc="att.check_in" t-options="{'widget': 'date'}"/></td>
+                                            <td class="text-success"><i class="fa fa-sign-in me-1"></i><t t-esc="att.check_in" t-options="{'widget': 'datetime'}"/></td>
+                                            <td>
+                                                <t t-if="att.check_out">
+                                                    <span class="text-danger"><i class="fa fa-sign-out me-1"></i><t t-esc="att.check_out" t-options="{'widget': 'datetime'}"/></span>
+                                                </t>
+                                                <t t-else="">
+                                                    <span class="badge bg-warning text-dark rounded-pill px-3">Active Shift</span>
+                                                </t>
+                                            </td>
+                                            <td class="text-end fw-bold text-dark"><t t-esc="'%.2f' % att.worked_hours"/> hrs</td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Template: My Leaves Page -->
+    <template id="portal_my_leaves" name="My Leaves &amp; Time Off">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">Leave &amp; Time-Off Management</t>
+            </t>
+
+            <div class="container my-4 text-start">
+                <t t-if="error_msg">
+                    <div class="alert alert-danger rounded-1 mb-4 d-flex align-items-center gap-2">
+                        <i class="fa fa-exclamation-circle fs-5"></i>
+                        <div><t t-esc="error_msg"/></div>
+                    </div>
+                </t>
+                <t t-if="success_msg">
+                    <div class="alert alert-success rounded-1 mb-4 d-flex align-items-center gap-2">
+                        <i class="fa fa-check-circle fs-5"></i>
+                        <div><t t-esc="success_msg"/></div>
+                    </div>
+                </t>
+                <!-- Allocation Progress Card -->
+                <div class="card shadow-none border rounded-1 mb-4" style="background-color: #F8FAFC;">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h5 class="fw-bold text-dark mb-1"><i class="fa fa-calendar-check-o text-success me-2"></i> Leave Allocation Summary</h5>
+                                <p class="text-muted small mb-0">Track your available leave balance and submitted time-off requests.</p>
+                            </div>
+                            <button class="btn btn-success rounded-1 px-3 fw-semibold small" data-bs-toggle="collapse" data-bs-target="#leave_form_collapse" style="background-color: #059669; border-color: #047857;">
+                                <i class="fa fa-plus me-1"></i> Submit Leave Request
+                            </button>
+                        </div>
+
+                        <!-- Dynamic Progress Bar -->
+                        <t t-set="avail_pct" t-value="min(100, int((remaining_days / (total_allocated or 1)) * 100))"/>
+                        <t t-set="taken_pct" t-value="min(100, int((total_taken / (total_allocated or 1)) * 100))"/>
+                        <div class="progress mb-2 rounded-1" style="height: 20px;">
+                            <div class="progress-bar bg-success fw-bold" role="progressbar" t-att-style="'width: ' + str(avail_pct) + '%;'"><t t-esc="'%.1f' % remaining_days"/> Days Available</div>
+                            <div class="progress-bar bg-warning text-dark fw-bold" role="progressbar" t-att-style="'width: ' + str(taken_pct) + '%;'"><t t-esc="'%.1f' % total_taken"/> Days Taken</div>
+                        </div>
+                        <div class="d-flex justify-content-between text-muted small">
+                            <span><strong class="text-dark"><t t-esc="'%.1f' % total_taken"/></strong> Days Taken</span>
+                            <span>Total Allocated: <strong class="text-dark"><t t-esc="'%.1f' % total_allocated"/> Days</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Collapse for Leave Request -->
+                <div class="collapse mb-4" id="leave_form_collapse">
+                    <div class="card shadow-sm border-0 rounded-4">
+                        <div class="card-header bg-light fw-bold text-dark py-3">
+                            Submit Time-Off Request
+                        </div>
+                        <div class="card-body p-4">
+                            <form action="/my/leave/create" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">Leave Type</label>
+                                        <select name="holiday_status_id" class="form-select rounded-3" required="required">
+                                            <t t-foreach="leave_types" t-as="lt">
+                                                <option t-att-value="lt.id"><t t-esc="lt.name"/></option>
+                                            </t>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">Reason / Description</label>
+                                        <input type="text" name="name" class="form-control rounded-3" placeholder="e.g. Annual Vacation / Personal"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">Start Date</label>
+                                        <input type="date" name="date_from" class="form-control rounded-3" required="required"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">End Date</label>
+                                        <input type="date" name="date_to" class="form-control rounded-3" required="required"/>
+                                    </div>
+                                    <div class="col-12 text-end">
+                                        <button type="submit" class="btn btn-success px-4 rounded-pill fw-semibold">Submit Request</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- History Table -->
+                <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+                    <div class="card-header bg-white py-3 fw-bold text-dark border-bottom">
+                        <i class="fa fa-list me-2 text-success"></i> Leave Request History
+                    </div>
+                    <div class="card-body p-0">
+                        <t t-if="not leaves">
+                            <div class="p-4 text-center text-muted">No leave requests found.</div>
+                        </t>
+                        <t t-else="">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Description</th>
+                                        <th>Leave Type</th>
+                                        <th>Period</th>
+                                        <th>Duration</th>
+                                        <th class="text-end">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="leaves" t-as="l">
+                                        <tr>
+                                            <td class="fw-semibold"><t t-esc="l.name or 'Time Off'"/></td>
+                                            <td><t t-esc="l.holiday_status_id.name"/></td>
+                                            <td><t t-esc="l.request_date_from"/> to <t t-esc="l.request_date_to"/></td>
+                                            <td><t t-esc="l.number_of_days"/> Days</td>
+                                            <td class="text-end">
+                                                <t t-if="l.state == 'validate'">
+                                                    <span class="badge bg-success rounded-pill px-3">Approved</span>
+                                                </t>
+                                                <t t-elif="l.state == 'confirm'">
+                                                    <span class="badge bg-warning text-dark rounded-pill px-3">Pending Approval</span>
+                                                </t>
+                                                <t t-else="">
+                                                    <span class="badge bg-secondary rounded-pill px-3"><t t-esc="l.state"/></span>
+                                                </t>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Template: My Expenses Page -->
+    <template id="portal_my_expenses" name="My Expense Claims">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">Expense Claims &amp; Tracking</t>
+            </t>
+
+            <div class="container my-4 text-start">
+                <t t-if="error_msg">
+                    <div class="alert alert-danger rounded-1 mb-4 d-flex align-items-center gap-2">
+                        <i class="fa fa-exclamation-circle fs-5"></i>
+                        <div><t t-esc="error_msg"/></div>
+                    </div>
+                </t>
+                <t t-if="success_msg">
+                    <div class="alert alert-success rounded-1 mb-4 d-flex align-items-center gap-2">
+                        <i class="fa fa-check-circle fs-5"></i>
+                        <div><t t-esc="success_msg"/></div>
+                    </div>
+                </t>
+                <div class="card shadow-sm border-0 rounded-4 mb-4">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold text-dark mb-0"><i class="fa fa-credit-card text-info me-2"></i> Employee Expense Reimbursements</h5>
+                            <button class="btn btn-info btn-sm text-white rounded-pill px-3" data-bs-toggle="collapse" data-bs-target="#expense_form_collapse">
+                                <i class="fa fa-plus me-1"></i> File New Expense
+                            </button>
+                        </div>
+                        <p class="text-muted small mb-0">Submit company-related expenses with receipt attachments and track approval milestones.</p>
+                    </div>
+                </div>
+
+                <!-- Form Collapse for Expense Submission -->
+                <div class="collapse mb-4" id="expense_form_collapse">
+                    <div class="card shadow-sm border-0 rounded-4">
+                        <div class="card-header bg-light fw-bold text-dark py-3">
+                            Submit Expense Reimbursement Claim
+                        </div>
+                        <div class="card-body p-4">
+                            <form action="/my/expense/create" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">Expense Description</label>
+                                        <input type="text" name="name" class="form-control rounded-3" placeholder="e.g. Travel Taxi fare / Site Equipment" required="required"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">Category / Product</label>
+                                        <select name="product_id" class="form-select rounded-3" required="required">
+                                            <t t-foreach="products" t-as="prod">
+                                                <option t-att-value="prod.id"><t t-esc="prod.display_name"/></option>
+                                            </t>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">Total Amount (PKR)</label>
+                                        <input type="number" step="0.01" name="unit_amount" class="form-control rounded-3" placeholder="0.00" required="required"/>
+                                    </div>
+                                    <div class="col-12 text-end">
+                                        <button type="submit" class="btn btn-info text-white px-4 rounded-pill fw-semibold">Submit Expense Claim</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Expense History Table -->
+                <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+                    <div class="card-header bg-white py-3 fw-bold text-dark border-bottom">
+                        <i class="fa fa-list me-2 text-info"></i> Submitted Expense Claims
+                    </div>
+                    <div class="card-body p-0">
+                        <t t-if="not expenses">
+                            <div class="p-4 text-center text-muted">No expense claims filed yet.</div>
+                        </t>
+                        <t t-else="">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Description</th>
+                                        <th>Category</th>
+                                        <th>Date</th>
+                                        <th>Amount</th>
+                                        <th class="text-end">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="expenses" t-as="ex">
+                                        <tr>
+                                            <td class="fw-semibold"><t t-esc="ex.name"/></td>
+                                            <td><t t-esc="ex.product_id.name"/></td>
+                                            <td><t t-esc="ex.date" t-options="{'widget': 'date'}"/></td>
+                                            <td class="fw-bold text-dark">PKR <t t-esc="'{:,.2f}'.format(ex.total_amount)"/></td>
+                                            <td class="text-end">
+                                                <t t-if="ex.state == 'done'">
+                                                    <span class="badge bg-success rounded-pill px-3">Paid / Reimbursed</span>
+                                                </t>
+                                                <t t-elif="ex.state == 'approved'">
+                                                    <span class="badge bg-info text-dark rounded-pill px-3">Approved</span>
+                                                </t>
+                                                <t t-elif="ex.state == 'reported'">
+                                                    <span class="badge bg-warning text-dark rounded-pill px-3">Submitted</span>
+                                                </t>
+                                                <t t-else="">
+                                                    <span class="badge bg-secondary rounded-pill px-3"><t t-esc="ex.state"/></span>
+                                                </t>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Template: My Payslips Page -->
+    <template id="portal_my_payslips" name="My Payslips">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">My Payslips &amp; Salary History</t>
+            </t>
+
+            <div class="container my-4 text-start">
+                <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+                    <div class="card-header bg-white py-3 fw-bold text-dark border-bottom">
+                        <i class="fa fa-money me-2 text-dark"></i> Monthly Salary &amp; Payslip Statements
+                    </div>
+                    <div class="card-body p-0">
+                        <t t-if="not payslips">
+                            <div class="p-5 text-center text-muted">No payslip records published yet.</div>
+                        </t>
+                        <t t-else="">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Payslip Reference</th>
+                                        <th>Pay Period</th>
+                                        <th>Status</th>
+                                        <th>Basic Wage</th>
+                                        <th>Net Payable</th>
+                                        <th class="text-end">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="payslips" t-as="p">
+                                        <tr>
+                                            <td class="fw-bold text-dark"><t t-esc="p.name"/></td>
+                                            <td><t t-esc="p.date_from" t-options="{'widget': 'date'}"/> to <t t-esc="p.date_to" t-options="{'widget': 'date'}"/></td>
+                                            <td>
+                                                <t t-if="p.state == 'done'">
+                                                    <span class="badge bg-success rounded-pill px-3">Paid / Done</span>
+                                                </t>
+                                                <t t-elif="p.state == 'verify'">
+                                                    <span class="badge bg-info text-dark rounded-pill px-3">Awaiting Approval</span>
+                                                </t>
+                                                <t t-else="">
+                                                    <span class="badge bg-secondary rounded-pill px-3"><t t-esc="p.state"/></span>
+                                                </t>
+                                            </td>
+                                            <td>PKR <t t-esc="'{:,.2f}'.format(p.basic_wage)"/></td>
+                                            <td class="fw-bold text-success fs-6">PKR <t t-esc="'{:,.2f}'.format(p.net_wage)"/></td>
+                                            <td class="text-end">
+                                                <a t-att-href="'/my/payslip/pdf/%s' % p.id" target="_blank" class="btn btn-sm btn-outline-dark rounded-pill px-3">
+                                                    <i class="fa fa-download me-1"></i> Download PDF
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Template: Company Announcements Page -->
+    <template id="portal_my_announcements" name="Company Announcements">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">Company Notices &amp; Announcements</t>
+            </t>
+
+            <div class="container my-4 text-start">
+                <t t-if="not announcements">
+                    <div class="alert alert-info text-center rounded-4 shadow-sm border-0 p-4">
+                        <i class="fa fa-info-circle me-1"></i> No active company announcements at this time.
+                    </div>
+                </t>
+                <t t-else="">
+                    <div class="row">
+                        <t t-foreach="announcements" t-as="anc">
+                            <div class="col-md-12 mb-3">
+                                <div class="card shadow-sm border-0 rounded-4 overflow-hidden border-start border-4" t-attf-class="border-#{anc.priority == '2' and 'danger' or (anc.priority == '1' and 'warning' or 'primary')}">
+                                    <div class="card-body p-4">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <h5 class="card-title fw-bold text-dark mb-0"><t t-esc="anc.name"/></h5>
+                                            <div>
+                                                <t t-if="anc.priority == '2'">
+                                                    <span class="badge bg-danger rounded-pill px-3">Urgent</span>
+                                                </t>
+                                                <t t-elif="anc.priority == '1'">
+                                                    <span class="badge bg-warning text-dark rounded-pill px-3">Important</span>
+                                                </t>
+                                                <span class="badge bg-light text-dark rounded-pill px-3 ms-1"><i class="fa fa-calendar me-1"></i> Posted: <t t-esc="anc.date_start" t-options="{'widget': 'date'}"/></span>
+                                            </div>
+                                        </div>
+                                        <div class="card-text text-secondary mt-3">
+                                            <t t-out="anc.content"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </t>
+            </div>
+        </t>
+    </template>
+    <!-- Template: Attendance & Location History (60/40 Flat Sub-Page) -->
+    <template id="portal_attendance_history" name="Attendance &amp; Location History">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">Attendance &amp; Location History</t>
+            </t>
+
+            <!-- Flat CSS & Color Styling (Deep Violet Accent, Flat Surfaces) -->
+            <style>
+                .att-history-container {
+                    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+                    background-color: #FFFFFF;
+                }
+                .att-header-title {
+                    color: #4338CA;
+                    font-weight: 700;
+                }
+                .att-active-row {
+                    background-color: #F8FAFC !important;
+                    border-left: 3px solid #4F46E5;
+                }
+                .att-location-card {
+                    background: #FFFFFF;
+                    border: 1px solid #E2E8F0;
+                    border-radius: 6px;
+                }
+                .leaflet-map-box {
+                    height: 240px;
+                    border-radius: 6px;
+                    background: #E2E8F0;
+                }
+            </style>
+
+            <div class="container my-4 text-start att-history-container">
+                <div class="row g-4">
+                    <!-- LEFT COLUMN: 60% Width Data Table -->
+                    <div class="col-lg-7">
+                        <div class="card border border-1 border-light-subtle rounded-1 shadow-none">
+                            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                                <h5 class="fw-bold att-header-title mb-0">Detailed Check-in Log</h5>
+                                <span class="badge bg-light text-dark border rounded-1">60% Left Grid</span>
+                            </div>
+                            <div class="card-body p-0 table-responsive">
+                                <table class="table table-hover align-middle mb-0 text-dark small" id="attendance_logs_table">
+                                    <thead class="table-light text-uppercase fw-semibold border-bottom">
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Shift Start</th>
+                                            <th>Shift End</th>
+                                            <th>Total Hours</th>
+                                            <th>Location</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-if="not attendances">
+                                            <tr><td colspan="5" class="text-center p-4 text-muted">No attendance logs available.</td></tr>
+                                        </t>
+                                        <t t-foreach="attendances" t-as="att">
+                                            <t t-set="att_has_gps" t-value="bool(att.in_latitude and att.in_longitude)"/>
+                                            <tr t-attf-class="att-row #{att_index == 0 and 'att-active-row' or ''}"
+                                                t-att-data-has-gps="att_has_gps and 'true' or 'false'"
+                                                t-att-data-lat="att.in_latitude or ''"
+                                                t-att-data-lng="att.in_longitude or ''"
+                                                t-att-data-label="att.in_location_label or (att_has_gps and 'GPS Punch' or 'Web Portal (No GPS)')"
+                                                t-att-data-radius="att.in_accuracy_radius or 5.0"
+                                                t-att-data-via="att.in_verified_via or (att_has_gps and 'Mobile Browser GPS' or 'Web Browser (No Location)')"
+                                                style="cursor: pointer;">
+                                                <td class="fw-bold"><t t-esc="att.check_in" t-options="{'widget': 'date'}"/></td>
+                                                <td class="text-dark"><t t-esc="att.check_in" t-options="{'widget': 'datetime'}"/></td>
+                                                <td>
+                                                    <t t-if="att.check_out"><t t-esc="att.check_out" t-options="{'widget': 'datetime'}"/></t>
+                                                    <t t-else=""><span class="badge bg-success rounded-1">Active</span></t>
+                                                </td>
+                                                <td class="fw-semibold"><t t-esc="'%.1f' % att.worked_hours"/> hrs</td>
+                                                <td>
+                                                    <span class="text-dark"><i class="fa fa-map-marker text-danger me-1"></i> <t t-esc="att.in_location_label or (att_has_gps and '📍 GPS Punch' or '📍 Web Portal (No GPS)')"/></span>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT COLUMN: 40% Width Punch Location Details -->
+                    <div class="col-lg-5">
+                        <div class="att-location-card p-3">
+                            <h5 class="fw-bold att-header-title mb-1">Punch Location Details</h5>
+                            <p class="text-muted small mb-3">Exact punch-in coordinates &amp; telemetry verification</p>
+
+                            <!-- OpenStreetMap Embed Container or No GPS Box -->
+                            <t t-set="selected_has_gps" t-value="bool(selected_att and selected_att.in_latitude and selected_att.in_longitude)"/>
+                            <div id="punch_map_container" class="leaflet-map-box mb-3 overflow-hidden border">
+                                <iframe id="punch_map_iframe"
+                                        width="100%"
+                                        height="100%"
+                                        frameborder="0"
+                                        scrolling="no"
+                                        marginheight="0"
+                                        marginwidth="0"
+                                        t-att-style="selected_has_gps and '' or 'display: none;'"
+                                        t-attf-src="#{selected_has_gps and ('https://www.openstreetmap.org/export/embed.html?bbox=' + str(selected_att.in_longitude - 0.01) + '%2C' + str(selected_att.in_latitude - 0.01) + '%2C' + str(selected_att.in_longitude + 0.01) + '%2C' + str(selected_att.in_latitude + 0.01) + '&amp;layer=mapnik&amp;marker=' + str(selected_att.in_latitude) + '%2C' + str(selected_att.in_longitude)) or ''}">
+                                </iframe>
+                                <div id="punch_map_nogps" t-att-style="not selected_has_gps and 'display: flex; align-items: center; justify-content: center; height: 100%; min-height: 220px; background: #F1F5F9; color: #64748B;' or 'display: none;'">
+                                    <div class="text-center p-3">
+                                        <i class="fa fa-map-marker-alt fa-2x mb-2 text-secondary"></i>
+                                        <div class="fw-bold text-dark">No GPS Telemetry Captured</div>
+                                        <div class="small text-muted mt-1">This check-in session was completed without browser GPS coordinates.</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Text Metrics -->
+                            <div class="bg-light p-3 rounded-1 text-start">
+                                <div class="mb-2">
+                                    <span class="text-muted small fw-semibold d-block">GPS COORDINATES</span>
+                                    <strong class="text-dark" id="display_gps_coords">
+                                        <t t-if="selected_has_gps">
+                                            <t t-esc="'%.6f' % selected_att.in_latitude"/>° N, <t t-esc="'%.6f' % selected_att.in_longitude"/>° E
+                                        </t>
+                                        <t t-else="">
+                                            No GPS Data Captured
+                                        </t>
+                                    </strong>
+                                </div>
+                                <div class="mb-2">
+                                    <span class="text-muted small fw-semibold d-block">ACCURACY RADIUS</span>
+                                    <span class="text-dark fw-bold" id="display_accuracy">
+                                        <t t-if="selected_has_gps">Within <t t-esc="selected_att.in_accuracy_radius or 5.0"/> meters</t>
+                                        <t t-else="">N/A</t>
+                                    </span>
+                                </div>
+                                <div>
+                                    <span class="text-muted small fw-semibold d-block">VERIFIED VIA</span>
+                                    <span t-attf-class="badge #{selected_has_gps and 'bg-primary bg-opacity-10 text-primary' or 'bg-secondary bg-opacity-10 text-secondary'} fw-semibold" id="display_via">
+                                        <t t-if="selected_has_gps"><t t-esc="selected_att.in_verified_via or 'Mobile Browser GPS'"/></t>
+                                        <t t-else="">Web Browser (No Location)</t>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactivity JS for Row Click & Auto Geolocation -->
+            <script type="text/javascript">
+                document.addEventListener("DOMContentLoaded", function() {
+                    var rows = document.querySelectorAll(".att-row");
+                    rows.forEach(function(row) {
+                        row.addEventListener("click", function() {
+                            rows.forEach(r => r.classList.remove("att-active-row"));
+                            this.classList.add("att-active-row");
+
+                            var hasGps = this.getAttribute("data-has-gps") === "true";
+                            var lat = this.getAttribute("data-lat");
+                            var lng = this.getAttribute("data-lng");
+                            var radius = this.getAttribute("data-radius") || "5.0";
+                            var via = this.getAttribute("data-via") || "Mobile Browser GPS";
+
+                            var iframe = document.getElementById("punch_map_iframe");
+                            var noGpsBox = document.getElementById("punch_map_nogps");
+                            var coordsEl = document.getElementById("display_gps_coords");
+                            var accuracyEl = document.getElementById("display_accuracy");
+                            var viaEl = document.getElementById("display_via");
+
+                            if (hasGps &amp;&amp; lat &amp;&amp; lng) {
+                                var flat = parseFloat(lat);
+                                var flng = parseFloat(lng);
+                                coordsEl.innerText = flat.toFixed(6) + "° N, " + flng.toFixed(6) + "° E";
+                                accuracyEl.innerText = "Within " + radius + " meters";
+                                viaEl.innerText = via;
+                                viaEl.className = "badge bg-primary bg-opacity-10 text-primary fw-semibold";
+
+                                if (iframe) {
+                                    iframe.src = "https://www.openstreetmap.org/export/embed.html?bbox=" + (flng-0.01) + "%2C" + (flat-0.01) + "%2C" + (flng+0.01) + "%2C" + (flat+0.01) + "&amp;layer=mapnik&amp;marker=" + flat + "%2C" + flng;
+                                    iframe.style.display = "block";
+                                }
+                                if (noGpsBox) noGpsBox.style.display = "none";
+                            } else {
+                                coordsEl.innerText = "No GPS Data Captured";
+                                accuracyEl.innerText = "N/A";
+                                viaEl.innerText = "Web Browser (No Location)";
+                                viaEl.className = "badge bg-secondary bg-opacity-10 text-secondary fw-semibold";
+
+                                if (iframe) iframe.style.display = "none";
+                                if (noGpsBox) noGpsBox.style.display = "flex";
+                            }
+                        });
+                    });
+                });
+            </script>
+        </t>
+    </template>
+
+    <!-- Template: ERP Backend HR Manager Field Operations & Geofencing Dashboard (50/50 Split View) -->
+    <template id="hr_field_geofence_dashboard" name="HR Field Operations &amp; Geofencing">
+        <t t-call="portal.portal_layout">
+            <style>
+                .geofence-split-container {
+                    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+                    background: #F8FAFC;
+                }
+                .geofence-card {
+                    background: #FFFFFF;
+                    border: 1px solid #E2E8F0;
+                    border-radius: 4px;
+                }
+                .map-frame-50 {
+                    height: 520px;
+                    border-radius: 4px;
+                    border: 1px solid #CBD5E1;
+                }
+                .initials-avatar {
+                    width: 32px;
+                    height: 32px;
+                    border-radius: 50%;
+                    background: #475569;
+                    color: white;
+                    font-weight: 700;
+                    font-size: 0.85rem;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                }
+            </style>
+
+            <div class="container-fluid py-3 text-start geofence-split-container">
+                <div class="d-flex justify-content-between align-items-center mb-3 px-2">
+                    <div>
+                        <h4 class="fw-bold text-dark mb-0"><i class="fa fa-crosshairs text-success me-2"></i> HR Field Operations &amp; Geofence Live Tracker</h4>
+                        <small class="text-muted">Enterprise 50/50 Split-Screen Administration Dashboard</small>
+                    </div>
+                    <span class="badge bg-success px-3 py-2 rounded-1"><i class="fa fa-shield me-1"></i> Geofence Active (<t t-esc="geofence_radius"/>m Radius)</span>
+                </div>
+
+                <div class="row g-3">
+                    <!-- LEFT PANEL: 50% Interactive Map Tracking -->
+                    <div class="col-lg-6">
+                        <div class="geofence-card p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="fw-bold text-dark mb-0"><i class="fa fa-map me-1 text-primary"></i> Field Personnel Interactive Map</h6>
+                                <span class="small text-muted">Geofence Center: <t t-esc="geofence_center_lat"/>, <t t-esc="geofence_center_lng"/> (<t t-esc="geofence_radius"/>m)</span>
+                            </div>
+                            <div class="map-frame-50 overflow-hidden position-relative">
+                                <iframe width="100%"
+                                        height="100%"
+                                        frameborder="0"
+                                        scrolling="no"
+                                        t-attf-src="https://www.openstreetmap.org/export/embed.html?bbox=#{geofence_center_lng - 0.01}%2C#{geofence_center_lat - 0.01}%2C#{geofence_center_lng + 0.01}%2C#{geofence_center_lat + 0.01}&amp;layer=mapnik&amp;marker=#{geofence_center_lat}%2C#{geofence_center_lng}">
+                                </iframe>
+                                <div class="position-absolute bottom-0 start-0 m-3 p-2 bg-white border rounded shadow-sm small">
+                                    <span class="d-block text-success fw-bold"><i class="fa fa-circle me-1"></i> Green Circle: Geofence (200m)</span>
+                                    <span class="d-block text-primary fw-bold"><i class="fa fa-user me-1"></i> Initials Badges: Field Personnel</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT PANEL: 50% Operational Data Grid -->
+                    <div class="col-lg-6">
+                        <div class="geofence-card p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="fw-bold text-dark mb-0"><i class="fa fa-users me-1 text-dark"></i> Active Field Team Operational Grid</h6>
+                                <span class="badge bg-light text-dark border">Dense Scan Grid</span>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0 text-dark small">
+                                    <thead class="table-light text-uppercase fw-semibold border-bottom">
+                                        <tr>
+                                            <th>Field Employee</th>
+                                            <th>Status Badge</th>
+                                            <th>Last Sync Time</th>
+                                            <th class="text-end">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="field_team" t-as="member">
+                                            <tr>
+                                                <td class="d-flex align-items-center gap-2">
+                                                    <div class="initials-avatar">
+                                                        <t t-esc="member['initials']"/>
+                                                    </div>
+                                                    <div>
+                                                        <strong class="d-block text-dark"><t t-esc="member['name']"/></strong>
+                                                        <small class="text-muted"><t t-esc="member['job_title']"/></small>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <t t-if="member['in_fence']">
+                                                        <span class="badge bg-success text-white px-2.5 py-1.5 rounded-1"><i class="fa fa-check-circle me-1"></i> 🟢 In-Fence</span>
+                                                    </t>
+                                                    <t t-else="">
+                                                        <span class="badge bg-danger text-white px-2.5 py-1.5 rounded-1"><i class="fa fa-exclamation-triangle me-1"></i> 🔴 Out-of-Bounds</span>
+                                                    </t>
+                                                </td>
+                                                <td class="fw-semibold text-secondary"><t t-esc="member['last_sync']"/></td>
+                                                <td class="text-end">
+                                                    <a t-attf-href="https://maps.google.com/?q=#{member['lat']},#{member['lng']}" target="_blank" class="btn btn-sm btn-outline-secondary rounded-1 px-3">
+                                                        View Route
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Global Portal Extension: Inject Real-Time Geolocation Script into Portal Layout -->
+    <template id="portal_geolocation_script_extension" inherit_id="portal.portal_layout" name="Portal Geolocation Script Extension">
+        <xpath expr="//div[@id='wrap']" position="after">
+            <script type="text/javascript">
+                document.addEventListener("DOMContentLoaded", function() {
+                    // GEO-3: Init guard — prevents double-binding if template is ever
+                    // accidentally duplicated (per odoo-development §11).
+                    if (window.__nxGeoScriptInitialized) { return; }
+                    window.__nxGeoScriptInitialized = true;
+
+                    // GEO-4: Insecure-origin warning — navigator.geolocation requires
+                    // a secure context (HTTPS or localhost). Show a visible banner so
+                    // end users understand why GPS isn't working on plain HTTP, without
+                    // blocking the ability to check in.
+                    if (window.isSecureContext === false) {
+                        console.warn("NX Geolocation: insecure context (non-HTTPS). GPS capture will be unavailable.");
+                        var geoWarningTarget = document.querySelector(".js_attendance_geo_form, .js_field_duty_geo_form, #attendance_toggle_form");
+                        if (geoWarningTarget) {
+                            var warningDiv = document.createElement("div");
+                            warningDiv.id = "nx_insecure_context_warning";
+                            warningDiv.className = "alert alert-warning alert-dismissible fade show mt-2 mb-3 small";
+                            warningDiv.setAttribute("role", "alert");
+                            warningDiv.innerHTML = '⚠️ <strong>GPS location capture requires a secure (HTTPS) connection.</strong> '
+                                + 'Your check-in will be recorded without a verified location \u2014 '
+                                + 'contact your administrator if this persists.'
+                                + '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>';
+                            geoWarningTarget.parentNode.insertBefore(warningDiv, geoWarningTarget);
+                        }
+                    }
+
+                    function updateInputs(form, lat, lng) {
+                        if (!form) return;
+                        var latInputs = form.querySelectorAll("input[name='latitude'], .js_geo_lat, #geo_latitude");
+                        var lngInputs = form.querySelectorAll("input[name='longitude'], .js_geo_lng, #geo_longitude");
+                        latInputs.forEach(function(i) { i.value = lat; });
+                        lngInputs.forEach(function(i) { i.value = lng; });
+                    }
+
+                    function requestLocation(callback) {
+                        if (!("geolocation" in navigator)) {
+                            console.warn("Geolocation API is not supported by this browser.");
+                            if (callback) callback(null);
+                            return;
+                        }
+                        navigator.geolocation.getCurrentPosition(
+                            function(pos) {
+                                if (callback) callback(pos.coords);
+                            },
+                            function(err) {
+                                console.warn("Browser Geolocation Error (code " + err.code + "): " + err.message);
+                                if (callback) callback(null);
+                            },
+                            { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+                        );
+                    }
+
+                    // On page load, attempt to fetch position to prefill form inputs
+                    requestLocation(function(coords) {
+                        if (coords) {
+                            var forms = document.querySelectorAll(".js_attendance_geo_form, .js_field_duty_geo_form, #attendance_toggle_form");
+                            forms.forEach(function(f) {
+                                updateInputs(f, coords.latitude, coords.longitude);
+                            });
+                        }
+                    });
+
+                    // Intercept form submission to guarantee GPS coordinates are requested before POST
+                    var geoForms = document.querySelectorAll(".js_attendance_geo_form, .js_field_duty_geo_form, #attendance_toggle_form");
+                    geoForms.forEach(function(form) {
+                        form.addEventListener("submit", function(e) {
+                            if (form.dataset.geoCaptured === "true") {
+                                return true;
+                            }
+
+                            if ("geolocation" in navigator) {
+                                e.preventDefault();
+                                var btn = form.querySelector("button[type='submit']");
+                                if (btn) {
+                                    btn.disabled = true;
+                                    btn.innerHTML = '<i class="fa fa-spinner fa-spin me-1"></i> Requesting GPS Location...';
+                                }
+
+                                requestLocation(function(coords) {
+                                    if (coords) {
+                                        updateInputs(form, coords.latitude, coords.longitude);
+                                    }
+                                    form.dataset.geoCaptured = "true";
+                                    form.submit();
+                                });
+                            }
+                        });
+                    });
+                });
+            </script>
+        </xpath>
+    </template>
+
+</odoo>
+

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="group_almaymaar_portal_manager" model="res.groups">
+            <field name="name">ESS Portal Manager</field>
+            <field name="comment">Allows managing employee portal announcements and configurations.</field>
+        </record>
+
+        <record id="group_almaymaar_portal_employee" model="res.groups">
+            <field name="name">Employee ESS Portal User</field>
+            <field name="implied_ids" eval="[(4, ref('base.group_portal'))]"/>
+            <field name="comment">Dedicated Employee Self-Service (ESS) Portal User group with ESS dashboard views.</field>
+        </record>
+
+        <!-- Record Rule: Portal Users can read active announcements -->
+        <record id="rule_portal_announcement_portal_user" model="ir.rule">
+            <field name="name">Portal Users: Read Announcements</field>
+            <field name="model_id" ref="model_almaymaar_portal_announcement"/>
+            <field name="domain_force">[('active', '=', True)]</field>
+            <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Record Rule: Portal Users can read their own Payslips -->
+        <record id="rule_hr_payslip_portal_user" model="ir.rule">
+            <field name="name">Portal Users: Read Own Payslips</field>
+            <field name="model_id" ref="hr_payroll.model_hr_payslip"/>
+            <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Record Rule: Portal Users can read their own Attendance -->
+        <record id="rule_hr_attendance_portal_user" model="ir.rule">
+            <field name="name">Portal Users: Read Own Attendance</field>
+            <field name="model_id" ref="hr_attendance.model_hr_attendance"/>
+            <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Record Rule: Portal Users can read & create their own Time Off / Leave Requests -->
+        <record id="rule_hr_leave_portal_user" model="ir.rule">
+            <field name="name">Portal Users: Own Time Off Requests</field>
+            <field name="model_id" ref="hr_holidays.model_hr_leave"/>
+            <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Record Rule: Portal Users can read & create their own Expenses -->
+        <record id="rule_hr_expense_portal_user" model="ir.rule">
+            <field name="name">Portal Users: Own Expense Claims</field>
+            <field name="model_id" ref="hr_expense.model_hr_expense"/>
+            <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Record Rule: Managers full access -->
+        <record id="rule_portal_announcement_manager" model="ir.rule">
+            <field name="name">Portal Managers: Full Access</field>
+            <field name="model_id" ref="model_almaymaar_portal_announcement"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_almaymaar_portal_manager')), (4, ref('hr.group_hr_user'))]"/>
+        </record>
+    </data>
+</odoo>

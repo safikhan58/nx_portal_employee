@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_nx_loan_request_portal,access_nx_loan_request_portal,model_nx_loan_request,base.group_portal,1,0,1,0
+access_nx_loan_request_hr,access_nx_loan_request_hr,model_nx_loan_request,hr.group_hr_user,1,1,1,1
+access_nx_hr_document_portal,access_nx_hr_document_portal,model_nx_hr_document,base.group_portal,1,0,1,0
+access_nx_hr_document_hr,access_nx_hr_document_hr,model_nx_hr_document,hr.group_hr_user,1,1,1,1
+access_nx_field_duty_portal,access_nx_field_duty_portal,model_nx_field_duty,base.group_portal,1,0,1,0
+access_nx_field_duty_hr,access_nx_field_duty_hr,model_nx_field_duty,hr.group_hr_user,1,1,1,1

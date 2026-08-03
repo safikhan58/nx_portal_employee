@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- GEO-1: Settings UI for company geofence configuration fields.
+             Per odoo-development §4 (Views): use view inheritance via xpath
+             to extend the base Settings form rather than duplicating the full view. -->
+        <record id="res_config_settings_view_form_geofence" model="ir.ui.view">
+            <field name="name">res.config.settings.view.form.inherit.nx_geofence</field>
+            <field name="model">res.config.settings</field>
+            <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//form" position="inside">
+                    <app string="Field Attendance Geofence" name="nx_employee_portal" groups="base.group_system">
+
+                        <block title="Field Attendance Geofence" name="geofence_settings">
+                            <setting>
+                                <div class="content-group">
+                                    <div class="row mt16">
+                                        <label for="nx_geofence_latitude" string="Center Latitude" class="col-lg-3 o_light_label"/>
+                                        <field name="nx_geofence_latitude"/>
+                                    </div>
+                                    <div class="row mt16">
+                                        <label for="nx_geofence_longitude" string="Center Longitude" class="col-lg-3 o_light_label"/>
+                                        <field name="nx_geofence_longitude"/>
+                                    </div>
+                                    <div class="row mt16">
+                                        <label for="nx_geofence_radius" string="Geofence Radius (Meters)" class="col-lg-3 o_light_label"/>
+                                        <field name="nx_geofence_radius"/>
+                                    </div>
+                                    <div class="row mt8">
+                                        <div class="col-lg-9 offset-lg-3 text-muted">
+                                            Leave at 0.0 to disable geofence enforcement for this company —
+                                            attendance will always be marked in-geofence.
+                                        </div>
+                                    </div>
+                                </div>
+                            </setting>
+                        </block>
+
+                    </app>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

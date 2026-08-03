@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_nx_loan_request_tree" model="ir.ui.view">
+        <field name="name">nx.loan.request.tree</field>
+        <field name="model">nx.loan.request</field>
+        <field name="arch" type="xml">
+            <list string="Salary Advance &amp; Loan Requests" decoration-info="state=='submitted'" decoration-success="state=='approved'" decoration-muted="state=='refused'">
+                <field name="request_date"/>
+                <field name="employee_id"/>
+                <field name="name"/>
+                <field name="amount" widget="monetary"/>
+                <field name="monthly_installment" widget="monetary"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_nx_loan_request_form" model="ir.ui.view">
+        <field name="name">nx.loan.request.form</field>
+        <field name="model">nx.loan.request</field>
+        <field name="arch" type="xml">
+            <form string="Salary Advance / Loan Request">
+                <header>
+                    <button name="action_approve" type="object" string="Approve Loan" class="btn-success" invisible="state not in ('submitted', 'draft')"/>
+                    <button name="action_disburse" type="object" string="Mark as Disbursed" class="btn-primary" invisible="state != 'approved'"/>
+                    <button name="action_refuse" type="object" string="Refuse Request" class="btn-danger" invisible="state not in ('submitted', 'draft')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="submitted,approved,paid,completed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Medical Emergency / Advance Salary"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="employee_id"/>
+                            <field name="amount"/>
+                            <field name="monthly_installment"/>
+                        </group>
+                        <group>
+                            <field name="request_date"/>
+                            <field name="approval_date"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Justification &amp; Notes">
+                            <field name="notes" placeholder="Detailed employee justification..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_nx_loan_request" model="ir.actions.act_window">
+        <field name="name">Salary Advances &amp; Loans</field>
+        <field name="res_model">nx.loan.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No salary advance or loan requests found.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_nx_loan_request"
+              name="Salary Advances &amp; Loans"
+              parent="hr.menu_hr_root"
+              action="action_nx_loan_request"
+              sequence="25"/>
+</odoo>

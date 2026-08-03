@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_nx_hr_document_tree" model="ir.ui.view">
+        <field name="name">nx.hr.document.tree</field>
+        <field name="model">nx.hr.document</field>
+        <field name="arch" type="xml">
+            <list string="HR Document Vault" decoration-warning="state=='requested'" decoration-success="state=='issued'" decoration-danger="state=='rejected'">
+                <field name="request_date"/>
+                <field name="employee_id"/>
+                <field name="name"/>
+                <field name="document_type"/>
+                <field name="date_issued"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_nx_hr_document_form" model="ir.ui.view">
+        <field name="name">nx.hr.document.form</field>
+        <field name="model">nx.hr.document</field>
+        <field name="arch" type="xml">
+            <form string="HR Document / Certificate">
+                <header>
+                    <button name="action_generate_pdf" type="object" string="Auto-Generate &amp; Preview PDF" class="btn-secondary" invisible="state == 'rejected'"/>
+                    <button name="action_issue" type="object" string="Approve &amp; Issue to Employee" class="btn-success" invisible="state == 'issued'"/>
+                    <button name="action_reject" type="object" string="Reject Request" class="btn-danger" invisible="state in ('issued', 'rejected')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="requested,issued,rejected,expired"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Salary Certificate for Bank Loan"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="employee_id"/>
+                            <field name="document_type"/>
+                            <field name="request_date"/>
+                        </group>
+                        <group>
+                            <field name="file_binary" filename="file_name"/>
+                            <field name="file_name" invisible="1"/>
+                            <field name="date_issued"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group invisible="state != 'rejected'">
+                        <field name="rejection_reason" placeholder="Explain reason for rejection..."/>
+                    </group>
+                    <notebook>
+                        <page string="Remarks">
+                            <field name="notes" placeholder="Employee request purpose or internal HR notes..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_nx_hr_document" model="ir.actions.act_window">
+        <field name="name">HR Document Vault</field>
+        <field name="res_model">nx.hr.document</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No HR certificate or document requests found.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_nx_hr_document"
+              name="HR Document Vault"
+              parent="hr.menu_hr_root"
+              action="action_nx_hr_document"
+              sequence="26"/>
+</odoo>
